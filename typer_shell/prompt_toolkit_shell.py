@@ -20,6 +20,9 @@ from prompt_toolkit.completion import Completer, Completion
 from prompt_toolkit.history import FileHistory
 from rich import print
 
+# Default history file path
+DEFAULT_HISTORY_FILE = os.path.join(os.path.expanduser("~"), ".typer-shell-history")
+
 
 class ClickCompleter(Completer):
     """Completer for click commands that works with prompt_toolkit"""
@@ -117,7 +120,7 @@ class PromptToolkitShell:
 
         # Set up history file
         if hist_file is None:
-            hist_file = os.path.join(os.path.expanduser("~"), ".typer-shell-history")
+            hist_file = DEFAULT_HISTORY_FILE
         self.hist_file = os.path.abspath(hist_file)
 
         # Make the parent directory if it doesn't exist
@@ -201,14 +204,14 @@ class PromptToolkitShell:
                 # Catch sys.exit() from help commands
                 pass
             except Exception as e:
-                traceback.print_exception(type(e), e, None)
+                traceback.print_exception(type(e), e, e.__traceback__)
         else:
             # Try default command if it exists
             if self.default:
                 try:
                     self.default(line)
                 except Exception as e:
-                    traceback.print_exception(type(e), e, None)
+                    traceback.print_exception(type(e), e, e.__traceback__)
             else:
                 print(f"[red]Command not found: {command_name}[/red]")
 
