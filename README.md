@@ -5,6 +5,7 @@ Beautiful command-line shell with [Typer](https://github.com/tiangolo/typer)!
 This is just an update to [click-shell](https://github.com/clarkperkins/click-shell) for typer.
 
 I also added some features like:
+- **prompt_toolkit integration** with auto-completion for commands, options, and subcommands (enabled by default)
 - better help by default
 - support for typer default functions (just name one of your commands 'default' and it will be triggered when nothing else is recognized)
 - easily drop into an ipython terminal with the local context loaded with 'shell'
@@ -40,6 +41,23 @@ Add them to your shell with:
 ```python
 from typer_shell.samples import add_sample_commands
 add_sample_commands(app)
+```
+
+## Prompt Toolkit Integration
+
+By default, typer-shell uses [prompt_toolkit](https://github.com/prompt-toolkit/python-prompt-toolkit) to provide an enhanced interactive experience with:
+
+- **Auto-completion**: As you type, completions for commands, options, and subcommands appear automatically
+- **Auto-suggest**: Suggestions from command history appear as you type
+- **Syntax highlighting**: Commands are visually distinguished
+- **Better history**: Command history is persisted and searchable
+
+The prompt_toolkit integration is enabled by default. If you want to use the original cmd-based shell instead, you can disable it:
+
+```python
+from typer_shell import make_typer_shell
+
+app = make_typer_shell(use_prompt_toolkit=False)
 ```
 
 ## Using Callbacks
