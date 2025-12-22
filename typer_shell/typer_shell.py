@@ -6,6 +6,13 @@ from click_shell import make_click_shell
 from rich import print
 from typer import Argument, Context, Typer
 
+try:
+    from .prompt_toolkit_shell import make_prompt_toolkit_shell
+
+    PROMPT_TOOLKIT_AVAILABLE = True
+except ImportError:
+    PROMPT_TOOLKIT_AVAILABLE = False
+
 
 def make_typer_shell(
     prompt: str = ">> ",
@@ -14,10 +21,12 @@ def make_typer_shell(
     obj: Optional[object] = None,
     launch: Callable = lambda ctx: None,
     user_callback: Optional[Callable] = None,
+    use_prompt_toolkit: bool = True,
 ) -> Typer:
     """Create a typer shell
     'default' is a default command to run if no command is found
     'obj' is an object to pass to the context
+    'use_prompt_toolkit' enables the prompt_toolkit-based shell with enhanced features (default: True)
     """
     app = Typer()
 
@@ -35,11 +44,21 @@ def make_typer_shell(
                 print("Warning: There is already an object in the context. The new object will not be added.")
 
         if ctx.invoked_subcommand is None:
-            shell = make_click_shell(ctx, prompt=prompt, intro=intro)
-            shell.on_finished = on_finished
-            shell.default = _default
-            launch(ctx)
-            shell.cmdloop()
+            # Use prompt_toolkit if available and enabled
+            if use_prompt_toolkit and PROMPT_TOOLKIT_AVAILABLE:
+                shell = make_prompt_toolkit_shell(ctx, prompt=prompt, intro=intro, on_finished=on_finished)
+                shell.default = _default
+                launch(ctx)
+                shell.cmdloop()
+            else:
+                # Fall back to click_shell
+                if use_prompt_toolkit and not PROMPT_TOOLKIT_AVAILABLE:
+                    print("[yellow]Warning: prompt_toolkit not available, falling back to click_shell[/yellow]")
+                shell = make_click_shell(ctx, prompt=prompt, intro=intro)
+                shell.on_finished = on_finished
+                shell.default = _default
+                launch(ctx)
+                shell.cmdloop()
 
     return app
 

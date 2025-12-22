@@ -11,6 +11,7 @@ dependencies = [
     "rich >=10.11.0",
     "click_shell ~=2.1",
     "pyyaml ~=6.0",
+    "prompt_toolkit >=3.0.0",
 ]
 
 [dependency-groups]
